@@ -1,0 +1,64 @@
+Aviso: el ground truth cubre solo 1000 consultas; se usan las primeras 1000.
+Dataset:  data/sift100k/base.fvecs
+Vectores: 100000 x 128 dims | consultas: 1000 | k = 10
+Metrica:  l2sq sobre f32 (kernel: serial)
+Hilos:    2 para construir, 1 para buscar
+
+[HNSW] construyendo (M = 16, expansion_add = 128)...
+[HNSW] 100000 vectores en 20.5 s, 80.8 MB
+
+metodo    param    valor |    recall         QPS     lat(us)  dist/query
+----------------------------------------------------------------------------
+HNSW      ef          16 |    0.8513       12228        81.8         404
+HNSW      ef          32 |    0.9386        7361       135.9         626
+HNSW      ef          64 |    0.9815        4181       239.2        1029
+HNSW      ef         128 |    0.9971        2394       417.8        1725
+HNSW      ef         256 |    0.9995        1418       705.2        2875
+HNSW      ef         512 |    0.9999         776      1288.7        4718
+HNSW      ef        1024 |    0.9999         414      2414.5        7584
+
+[IVF] construyendo (nlist = 256)...
+[IVF] 100000 vectores en 3.2 s (k-means 2.7 s, 20 iter, muestra 32768; asignacion 0.4 s), 50.1 MB
+[IVF] listas: 256 (vacias 0, min 119, max 1001), entradas 100000, centroides resembrados 0
+
+metodo    param    valor |    recall         QPS     lat(us)  dist/query
+----------------------------------------------------------------------------
+IVF       nprobe       1 |    0.4064       29613        33.8         443
+IVF       nprobe       2 |    0.5868       18544        53.9         885
+IVF       nprobe       4 |    0.7517       10427        95.9        1741
+IVF       nprobe       8 |    0.8878        5557       179.9        3415
+IVF       nprobe      16 |    0.9664        2935       340.8        6682
+IVF       nprobe      32 |    0.9941        1420       704.3       13076
+IVF       nprobe      64 |    1.0000         716      1395.8       25440
+IVF       nprobe     128 |    1.0000         407      2457.6       48828
+IVF       nprobe     256 |    1.0000         196      5113.0      100000
+
+[IVF+SOAR] construyendo (nlist = 256, lambda = 1.00)...
+[IVF+SOAR] 100000 vectores en 3.3 s (k-means 2.7 s, 20 iter, muestra 32768; asignacion 0.5 s), 99.5 MB
+[IVF+SOAR] listas: 256 (vacias 0, min 354, max 1735), entradas 200000, centroides resembrados 0
+
+metodo    param    valor |    recall         QPS     lat(us)  dist/query
+----------------------------------------------------------------------------
+IVF+SOAR  nprobe       1 |    0.5738       19380        51.6         859
+IVF+SOAR  nprobe       2 |    0.7459       11643        85.9        1664
+IVF+SOAR  nprobe       4 |    0.8863        6171       162.0        3141
+IVF+SOAR  nprobe       8 |    0.9669        2985       335.0        5865
+IVF+SOAR  nprobe      16 |    0.9953        1643       608.6       10744
+IVF+SOAR  nprobe      32 |    0.9996         921      1085.4       19177
+IVF+SOAR  nprobe      64 |    1.0000         522      1914.3       32573
+IVF+SOAR  nprobe     128 |    1.0000         359      2788.3       52417
+IVF+SOAR  nprobe     256 |    1.0000         200      5009.6      100000
+
+Resultados guardados en resultados/sift100k_vm.csv
+
+Resumen (recall@10)
+metodo      recall max      QPS ahi    build (s)         MB
+HNSW            0.9999          776         20.5       80.8
+IVF             1.0000          716          3.2       50.1
+IVF+SOAR        1.0000          522          3.3       99.5
+
+Mejor QPS alcanzando al menos cierto recall ('-' = no llega):
+recall>=       0.900      0.950      0.990      0.995      0.999
+HNSW            7361       4181       2394       2394       1418
+IVF             2935       2935       1420        716        716
+IVF+SOAR        2985       2985       1643       1643        921
